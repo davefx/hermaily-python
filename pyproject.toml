@@ -38,15 +38,10 @@ Issues = "https://github.com/davefx/hermaily-python/issues"
 Changelog = "https://github.com/davefx/hermaily-python/blob/main/CHANGELOG.md"
 
 [dependency-groups]
-dev = [
-  "pytest>=8",
-  "pytest-cov>=5",
-  "anyio>=4",
-  "ruff>=0.8",
-  "mypy>=1.13",
-  "build>=1.2",
-  "twine>=6",
-]
+test = ["pytest>=8", "pytest-cov>=5", "anyio>=4"]
+lint = ["ruff>=0.8", "mypy>=1.13"]
+build = ["build>=1.2", "twine>=6"]
+dev = [{ include-group = "test" }, { include-group = "lint" }, { include-group = "build" }]
 
 [tool.hatch.version]
 path = "src/hermaily/_version.py"
@@ -74,11 +69,15 @@ exclude_also = ["if TYPE_CHECKING:", "@overload"]
 [tool.mypy]
 strict = true
 python_version = "3.10"
-files = ["src"]
+files = ["src", "tests/types"]
 
 [tool.ruff]
 line-length = 120
 target-version = "py39"
+
+[tool.ruff.format]
+# The READMEs keep their examples in the compact style of the API docs.
+exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "PT", "C4", "PIE", "RET", "S"]
