@@ -246,12 +246,21 @@ def test_parse_accepts_an_event_type_this_version_does_not_know() -> None:
         ("[]", "not a JSON object"),
         ("null", "not a JSON object"),
         ('{"type":"open","occurred_at":"2026-11-21T10:42:03Z"}', 'lacks "id", "type" or "occurred_at"'),
-        ('{"id":1,"type":"open","occurred_at":"2026-11-21T10:42:03Z"}', 'lacks "id", "type" or "occurred_at"'),
+        (
+            '{"id":1,"type":"open","occurred_at":"2026-11-21T10:42:03Z"}',
+            'lacks "id", "type" or "occurred_at"',
+        ),
         ('{"id":"1","type":"open","occurred_at":"yesterday"}', "not a valid date"),
         ('{"id":"1","type":"open","occurred_at":"2026-13-21T10:42:03Z"}', "not a valid date"),
         ('{"id":"1","type":"open","occurred_at":"2026-11-21T10:42:03Z","message":"x"}', 'invalid "message"'),
-        ('{"id":"1","type":"open","occurred_at":"2026-11-21T10:42:03Z","recipient":3}', 'invalid "message", "recipient"'),
-        ('{"id":"1","type":"open","occurred_at":"2026-11-21T10:42:03Z","data":[]}', 'invalid "message", "recipient"'),
+        (
+            '{"id":"1","type":"open","occurred_at":"2026-11-21T10:42:03Z","recipient":3}',
+            'invalid "message", "recipient"',
+        ),
+        (
+            '{"id":"1","type":"open","occurred_at":"2026-11-21T10:42:03Z","data":[]}',
+            'invalid "message", "recipient"',
+        ),
     ],
 )
 def test_parse_rejects_malformed_bodies(payload: str | bytes, message: str) -> None:

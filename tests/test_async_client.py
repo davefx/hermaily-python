@@ -57,7 +57,16 @@ async def test_send_batch_refuses_more_than_500_messages_before_calling_the_api(
 async def test_get_message_get_domain_and_upsert_contact() -> None:
     api = FakeApi(
         Answer(200, {"id": ACCEPTED["id"], "status": "delivered", "events": []}),
-        Answer(200, {"domain": "acme.example", "verified": True, "stream": None, "account_status": "active", "can_send": True}),
+        Answer(
+            200,
+            {
+                "domain": "acme.example",
+                "verified": True,
+                "stream": None,
+                "account_status": "active",
+                "can_send": True,
+            },
+        ),
         Answer(201, {"id": "c1"}),
     )
     client = client_for(api)

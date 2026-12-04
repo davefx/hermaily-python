@@ -142,7 +142,12 @@ def test_get_message_gets_the_message_without_a_body_escaping_the_id() -> None:
         "click_count": 0,
         "queue_reason": None,
         "events": [
-            {"type": "delivery", "recipient": "lucia@example.com", "occurred_at": "2026-11-21T10:42:03.120Z", "data": {}}
+            {
+                "type": "delivery",
+                "recipient": "lucia@example.com",
+                "occurred_at": "2026-11-21T10:42:03.120Z",
+                "data": {},
+            }
         ],
     }
     api = FakeApi(Answer(200, message))
@@ -158,7 +163,13 @@ def test_get_message_gets_the_message_without_a_body_escaping_the_id() -> None:
 
 
 def test_get_domain_gets_the_key_domain() -> None:
-    domain = {"domain": "acme.example", "verified": True, "stream": None, "account_status": "active", "can_send": True}
+    domain = {
+        "domain": "acme.example",
+        "verified": True,
+        "stream": None,
+        "account_status": "active",
+        "can_send": True,
+    }
     api = FakeApi(Answer(200, domain))
     assert client_for(api).get_domain() == domain
     assert api.last.method == "GET"
@@ -404,3 +415,42 @@ def test_a_passed_http_client_is_not_closed() -> None:
 
 def test_the_version_matches_the_package_metadata() -> None:
     assert hermaily.__version__ == version("hermaily")
+
+
+def test_errors_have_a_readable_repr() -> None:
+    err = HermailyError("Invalid API key", status=401, code="unauthorized", request_id="req-1")
+    assert repr(err) == (
+        "HermailyError(status=401, code='unauthorized', message='Invalid API key', request_id='req-1')"
+    )
+    conn = HermailyConnectionError("down", timed_out=False)
+    assert repr(conn).startswith("HermailyConnectionError(status=0, code=None")
+
+
+def test_the_public_api() -> None:
+    assert set(hermaily.__all__) == {
+        "DEFAULT_BASE_URL",
+        "DEFAULT_TIMEOUT",
+        "DEFAULT_WEBHOOK_TOLERANCE",
+        "EVENT_TYPES",
+        "MAX_BATCH_SIZE",
+        "WEBHOOK_SIGNATURE_HEADER",
+        "AsyncHermaily",
+        "Hermaily",
+        "HermailyConnectionError",
+        "HermailyError",
+        "Lang",
+        "RawBody",
+        "WebhookHeaders",
+        "WebhookPayloadError",
+        "WebhookSignatureError",
+        "__version__",
+        "is_batch_error",
+        "parse_webhook_event",
+        "sign_webhook",
+        "verify_webhook",
+        "verify_webhook_signature",
+    }
+    for name in hermaily.__all__:
+        assert hasattr(hermaily, name)
+    assert hermaily.DEFAULT_BASE_URL == "https://api.hermaily.com"
+    assert hermaily.DEFAULT_TIMEOUT == 30.0
