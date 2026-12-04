@@ -24,7 +24,9 @@ from .types import (
 )
 
 if TYPE_CHECKING:
-    from typing_extensions import Self, TypeGuard
+    from typing import TypeGuard
+
+    from typing_extensions import Self
 
 __all__ = [
     "DEFAULT_BASE_URL",

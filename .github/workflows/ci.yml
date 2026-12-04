@@ -19,10 +19,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
+        python: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        # Empty means the latest httpx. Giving `httpx` a value in the matrix makes the include below a job of its own
+        # instead of changing the 3.10 one.
+        httpx: ['']
         include:
           # The oldest httpx the package accepts, on the oldest Python.
-          - python: '3.9'
+          - python: '3.10'
             httpx: '0.27.0'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

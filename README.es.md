@@ -14,7 +14,7 @@ como única dependencia.
 
 ## Requisitos
 
-- Python 3.9 o posterior
+- Python 3.10 o posterior
 - Una clave de API de Hermaily (`hm_...`) de un dominio verificado: https://app.hermaily.com/api-keys
 
 ## Instalación

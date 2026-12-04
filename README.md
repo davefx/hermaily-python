@@ -14,7 +14,7 @@ its only dependency.
 
 ## Requirements
 
-- Python 3.9 or later
+- Python 3.10 or later
 - A Hermaily API key (`hm_...`) for a verified domain: https://app.hermaily.com/api-keys
 
 ## Install

@@ -37,3 +37,14 @@ def test_both_readmes_have_the_same_examples_structure() -> None:
     for needle in ["smtp.hermaily.com", "EMAIL_PORT = 587", '"apikey"', "csrf_exempt", "FastAPI", "Flask"]:
         assert needle in en
         assert needle in es
+
+
+def test_readmes_state_the_minimum_python_from_pyproject() -> None:
+    # Without tomllib, which only exists from Python 3.11.
+    root = Path(__file__).resolve().parent.parent
+    pyproject = (root / "pyproject.toml").read_text(encoding="utf-8")
+    minimum = re.search(r'^requires-python = ">=(3\.\d+)"$', pyproject, re.M)
+    assert minimum, "requires-python"
+    assert f"Python {minimum[1]} or later" in (root / "README.md").read_text(encoding="utf-8")
+    assert f"Python {minimum[1]} o posterior" in (root / "README.es.md").read_text(encoding="utf-8")
+    assert minimum[1] == "3.10", "Python 3.9 is end of life and GitHub runners no longer provide it"

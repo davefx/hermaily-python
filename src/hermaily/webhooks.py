@@ -13,7 +13,7 @@ import re
 import time
 from collections.abc import Iterable, Mapping
 from datetime import datetime
-from typing import Any, Protocol, Union, cast
+from typing import Any, Protocol, cast
 
 from .types import WebhookEvent, WebhookMessage
 
@@ -51,7 +51,7 @@ EVENT_TYPES = (
 )
 
 #: The raw request body: exactly the bytes received, never a parsed and re-serialized object.
-RawBody = Union[str, bytes, bytearray, memoryview]
+RawBody = str | bytes | bytearray | memoryview
 
 
 class SupportsHeaderGet(Protocol):
@@ -63,7 +63,7 @@ class SupportsHeaderGet(Protocol):
 #: Where to find the signature: the header value itself, a headers object of a web framework (looked up with
 #: its own ``get``), any mapping (looked up case-insensitively, also ``HTTP_X_HERMAILY_SIGNATURE`` as in
 #: Django's ``request.META`` or a WSGI environ), or a list of ``(name, value)`` pairs (ASGI).
-WebhookHeaders = Union[str, bytes, SupportsHeaderGet, Mapping[Any, Any], Iterable[tuple[Any, Any]]]
+WebhookHeaders = str | bytes | SupportsHeaderGet | Mapping[Any, Any] | Iterable[tuple[Any, Any]]
 
 _HEADER_NAMES = ("x-hermaily-signature", "http-x-hermaily-signature")
 _TIMESTAMP = re.compile(r"[0-9]+")

@@ -18,4 +18,4 @@ All notable changes to this project are documented here. The format follows
 - Webhooks: `verify_webhook()`, `verify_webhook_signature()` (`X-Hermaily-Signature`, constant-time comparison,
   timestamp tolerance), `parse_webhook_event()` with a typed `WebhookEvent`, and `sign_webhook()` for tests. Headers
   from Django, Flask/Werkzeug, Starlette/FastAPI, plain dicts, WSGI environs and ASGI pairs.
-- Python 3.9 to 3.14; `httpx` is the only dependency.
+- Python 3.10 to 3.14; `httpx` is the only dependency.

@@ -5,10 +5,10 @@ plain dicts typed with ``TypedDict``. Types with a ``from`` field use the functi
 Python keyword; you still write ``{"from": ...}``.
 """
 
-from typing import Any, Literal, Optional, TypedDict, Union
+from typing import Any, Literal, TypedDict
 
 #: One address, a comma-separated string, or a list. ``Name <email>`` is accepted.
-Addresses = Union[str, list[str]]
+Addresses = str | list[str]
 
 Stream = Literal["transactional", "broadcast"]
 
@@ -133,12 +133,12 @@ class ErrorBody(TypedDict):
 class BatchResult(TypedDict):
     """Answer of ``POST /v1/send/batch``: one entry per message, in request order."""
 
-    data: list[Union[Accepted, ErrorBody]]
+    data: list[Accepted | ErrorBody]
 
 
 class MessageEvent(TypedDict):
     type: EventType
-    recipient: Optional[str]
+    recipient: str | None
     occurred_at: str
     data: EventData
 
@@ -166,10 +166,10 @@ class Message(_MessageRequired, total=False):
     #: The message's tags, in order (empty if none).
     tags: list[str]
     #: Deprecated: the first tag, or ``None``. Use ``tags``.
-    tag: Optional[str]
-    sent_at: Optional[str]
+    tag: str | None
+    sent_at: str | None
     #: Why a ``queued`` message is still waiting (``daily_limit`` on the free plan), or ``None``.
-    queue_reason: Optional[Literal["daily_limit"]]
+    queue_reason: Literal["daily_limit"] | None
 
 
 class KeyDomain(TypedDict):
@@ -178,7 +178,7 @@ class KeyDomain(TypedDict):
     domain: str
     verified: bool
     #: Stream the key is restricted to, or ``None`` if it can use both.
-    stream: Optional[Stream]
+    stream: Stream | None
     account_status: AccountStatus
     #: ``True`` when the domain is verified and the account can send.
     can_send: bool
@@ -221,7 +221,7 @@ WebhookMessage = TypedDict(
         "to": list[str],
         "subject": str,
         "tags": list[str],
-        "tag": Optional[str],
+        "tag": str | None,
         "metadata": dict[str, Any],
         "stream": str,
     },
@@ -237,5 +237,5 @@ class WebhookEvent(TypedDict):
     type: str
     occurred_at: str
     message: WebhookMessage
-    recipient: Optional[str]
+    recipient: str | None
     data: EventData
