@@ -144,16 +144,32 @@ class _Base:
                 )
             return data
 
+        retry_after = _retry_after(response.headers.get("retry-after"))
         detail = _error_detail(data) if is_json else None
         if detail is not None:
             code, message = detail
-            raise HermailyError(message, status=response.status_code, code=code, request_id=request_id, body=data)
+            raise HermailyError(
+                message,
+                status=response.status_code,
+                code=code,
+                request_id=request_id,
+                body=data,
+                retry_after=retry_after,
+            )
         raise HermailyError(
             _describe(text, response.status_code),
             status=response.status_code,
             request_id=request_id,
             body=data if is_json else text,
+            retry_after=retry_after,
         )
+
+
+def _retry_after(value: str | None) -> int | None:
+    """Seconds of a ``Retry-After`` header; Hermaily always sends a number, so HTTP dates give ``None``."""
+    if value is None or not (value.strip().isascii() and value.strip().isdigit()):
+        return None
+    return int(value.strip())
 
 
 class Hermaily(_Base):

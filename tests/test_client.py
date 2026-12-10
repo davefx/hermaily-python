@@ -225,6 +225,23 @@ def test_an_error_answer_becomes_hermaily_error_with_its_code(status: int, code:
     assert err.body == body
 
 
+def test_a_429_carries_the_retry_after_seconds() -> None:
+    body = {"error": {"code": "rate_limited", "message": "Limit of 600 emails per minute exceeded"}}
+    api = FakeApi(Answer(429, body, {"Retry-After": "7"}))
+    with pytest.raises(HermailyError) as info:
+        client_for(api).send(SIMPLE)
+    assert info.value.retry_after == 7
+
+
+@pytest.mark.parametrize("headers", [{}, {"Retry-After": "soon"}, {"Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT"}])
+def test_retry_after_is_none_without_a_number_of_seconds(headers: dict[str, str]) -> None:
+    body = {"error": {"code": "rate_limited", "message": "Limit of 600 emails per minute exceeded"}}
+    api = FakeApi(Answer(429, body, headers))
+    with pytest.raises(HermailyError) as info:
+        client_for(api).send(SIMPLE)
+    assert info.value.retry_after is None
+
+
 def test_a_plain_text_rejection_keeps_the_text_with_code_none() -> None:
     text = "Failed to deserialize the JSON body: missing field `subject`"
     api = FakeApi(Answer(422, text))
@@ -420,7 +437,8 @@ def test_the_version_matches_the_package_metadata() -> None:
 def test_errors_have_a_readable_repr() -> None:
     err = HermailyError("Invalid API key", status=401, code="unauthorized", request_id="req-1")
     assert repr(err) == (
-        "HermailyError(status=401, code='unauthorized', message='Invalid API key', request_id='req-1')"
+        "HermailyError(status=401, code='unauthorized', message='Invalid API key', request_id='req-1', "
+        "retry_after=None)"
     )
     conn = HermailyConnectionError("down", timed_out=False)
     assert repr(conn).startswith("HermailyConnectionError(status=0, code=None")

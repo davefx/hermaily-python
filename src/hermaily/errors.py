@@ -14,6 +14,8 @@ class HermailyError(Exception):
     - ``message``: Hermaily's message, in the language chosen with ``lang``.
     - ``request_id``: the ``x-request-id`` of the answer, if present; quote it when asking for support.
     - ``body``: the answer, parsed as JSON when possible, otherwise as text.
+    - ``retry_after``: the seconds to wait before retrying, from the ``Retry-After`` header that comes with every
+      ``rate_limited`` (HTTP 429) answer; ``None`` when the answer has no such header.
     """
 
     def __init__(
@@ -24,6 +26,7 @@ class HermailyError(Exception):
         code: str | None = None,
         request_id: str | None = None,
         body: Any = None,
+        retry_after: int | None = None,
     ) -> None:
         super().__init__(message)
         self.message = message
@@ -31,11 +34,13 @@ class HermailyError(Exception):
         self.code = code
         self.request_id = request_id
         self.body = body
+        self.retry_after = retry_after
 
     def __repr__(self) -> str:
         return (
             f"{type(self).__name__}(status={self.status!r}, code={self.code!r}, "
-            f"message={self.message!r}, request_id={self.request_id!r})"
+            f"message={self.message!r}, request_id={self.request_id!r}, "
+            f"retry_after={self.retry_after!r})"
         )
 
 

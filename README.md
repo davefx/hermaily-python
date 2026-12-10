@@ -174,6 +174,7 @@ except HermailyError as err:
 | `message` | Hermaily's message, in the language set with `lang` (also `str(err)`) |
 | `request_id` | the `x-request-id` of the answer, if present; quote it when asking for support |
 | `body` | the answer, as parsed JSON or text |
+| `retry_after` | seconds to wait before retrying, from the `Retry-After` header of a `rate_limited` answer; otherwise `None` |
 
 Write your code against `code`, not against the text. `code` is `None` when the answer did not carry Hermaily's
 error object: a body the API cannot parse is rejected with `400`, `415` or `422` and a plain-text explanation, which
@@ -182,8 +183,10 @@ ends up in `message`. A `2xx` answer that is not JSON also raises `HermailyError
 `HermailyConnectionError` (a subclass, with `status` `0`) means there was no answer: network or DNS failure, or the
 timeout reached (`timed_out` is `True`). The original `httpx` exception is chained as `__cause__`.
 
-The client does not retry. `rate_limited` (HTTP 429) is the plan's per-minute limit and comes without a
-`Retry-After` header: wait and try again. `internal` is safe to retry.
+The client does not retry. `rate_limited` (HTTP 429) is the plan's per-minute limit (or, while a new account warms
+up, its daily limit) and comes with a `Retry-After` header holding the seconds to wait, available as
+`err.retry_after`. `internal` is safe to retry. To retry without sending an email twice, see
+[Idempotent sending and retries](https://hermaily.com/guides/idempotency-and-retries/).
 
 ## Webhooks
 

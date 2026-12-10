@@ -93,6 +93,22 @@ async def test_an_error_answer_becomes_hermaily_error() -> None:
     assert info.value.message == "Limit of 600 emails per minute exceeded"
 
 
+async def test_a_429_carries_the_retry_after_seconds() -> None:
+    body = {"error": {"code": "rate_limited", "message": "Limit of 600 emails per minute exceeded"}}
+    api = FakeApi(Answer(429, body, {"Retry-After": "7"}))
+    with pytest.raises(HermailyError) as info:
+        await client_for(api).send(SIMPLE)
+    assert info.value.retry_after == 7
+
+
+async def test_retry_after_is_none_without_the_header() -> None:
+    body = {"error": {"code": "rate_limited", "message": "Limit of 600 emails per minute exceeded"}}
+    api = FakeApi(Answer(429, body))
+    with pytest.raises(HermailyError) as info:
+        await client_for(api).send(SIMPLE)
+    assert info.value.retry_after is None
+
+
 async def test_a_plain_text_rejection_has_code_none() -> None:
     api = FakeApi(Answer(415, "Expected request with `Content-Type: application/json`"))
     with pytest.raises(HermailyError) as info:

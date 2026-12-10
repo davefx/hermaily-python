@@ -174,6 +174,7 @@ except HermailyError as err:
 | `message` | el mensaje de Hermaily, en el idioma elegido con `lang` (también `str(err)`) |
 | `request_id` | el `x-request-id` de la respuesta, si lo hay; indícalo al pedir soporte |
 | `body` | la respuesta, como JSON ya leído o como texto |
+| `retry_after` | segundos que esperar antes de reintentar, de la cabecera `Retry-After` de una respuesta `rate_limited`; si no, `None` |
 
 Programa contra `code`, no contra el texto. `code` es `None` cuando la respuesta no traía el objeto de error de
 Hermaily: un cuerpo que la API no puede leer se rechaza con `400`, `415` o `422` y una explicación en texto plano,
@@ -182,8 +183,10 @@ que acaba en `message`. Una respuesta `2xx` que no es JSON también lanza `Herma
 `HermailyConnectionError` (una subclase, con `status` `0`) significa que no hubo respuesta: fallo de red o de DNS, o
 se agotó el tiempo (`timed_out` es `True`). La excepción original de `httpx` queda encadenada en `__cause__`.
 
-El cliente no reintenta. `rate_limited` (HTTP 429) es el límite por minuto del plan y llega sin cabecera
-`Retry-After`: espera y vuelve a intentarlo. `internal` se puede reintentar sin problema.
+El cliente no reintenta. `rate_limited` (HTTP 429) es el límite por minuto del plan (o, mientras una cuenta nueva se
+calienta, su límite diario) y llega con la cabecera `Retry-After` con los segundos que hay que esperar, disponibles en
+`err.retry_after`. `internal` se puede reintentar sin problema. Para reintentar sin enviar un correo dos veces, mira
+[Envíos idempotentes y reintentos](https://hermaily.com/es/guias/idempotencia-y-reintentos/).
 
 ## Webhooks
 

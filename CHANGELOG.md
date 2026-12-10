@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `HermailyError.retry_after`: the seconds of the `Retry-After` header that Hermaily sends with every `rate_limited`
+  (HTTP 429) answer, or `None`.
+
+### Fixed
+
+- The READMEs said that `rate_limited` comes without a `Retry-After` header; it always carries one.
+
 ## [0.1.0] - 2026-12-04
 
 ### Added
